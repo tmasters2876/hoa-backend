@@ -41,6 +41,21 @@ The approval workflow protects the database from **changes**: new or revised rul
 
 Everyone else follows the process: the Board adds amendments that have been properly adopted; the committee revises the documents through flags; and the owner, when acting as a committee member, follows the committee process like anyone else.
 
+### The Training clause (owner, October 2026)
+
+**The training videos are part of the product and part of every production deployment.** A console change is not done — and must not be promoted to production — until the training video for every page it touches has been rebuilt, uploaded, and recorded, so that the Help & Reference panel, the console itself and the videos are always 100% in sync. There is no "later", no "cosmetic", and no deviation: if a page the viewer sees changed, its video is rebuilt before the push.
+
+The pipeline, in order, for every change that reaches `main`:
+
+1. Change the console (route, template, Guide markdown). Update the Help & Reference panel in the same change (standing rule).
+2. Update the video's directions: `training/capture.yaml` for what the browser shows, `training/scripts/<video>.yaml` if the words change.
+3. Rebuild against the DEV sandbox: `training/build.py all NN` (setup → capture → voice → render). Capture, voice and render each fingerprint the files the video shows (`covers` in `training/videos.yaml`), its script and its capture plan; render refuses to run on a stale capture.
+4. Upload: `training/build.py upload NN` — refuses a stale render, writes the web copy, pushes `NN.mp4` + `NN.vtt` to the private `training` bucket, and records the fingerprint in `training/manifest.json`.
+5. Gate: `python training/sync.py` (and `pytest`) must pass. It is run by the git pre-push hook (`.githooks/pre-push`; `git config core.hooksPath .githooks` once per clone), by the test suite (`test_every_video_is_current_with_the_console`), and by Render's build command, so a stale video **blocks the deploy**.
+6. Commit the manifest with the change and push. Render deploys console and videos together.
+
+A new page gets a new video entry (`videos.yaml`: number, title, audience, pages, covers) and a new script before it ships. A removed page removes its video. `training/README.md` has the operator detail.
+
 ### Standing rules derived from the mandate
 
 - The `admin_users.role` column is the single source of truth for permissions. Enforcement is per-request.
@@ -52,6 +67,7 @@ Everyone else follows the process: the Board adds amendments that have been prop
 - Deliberation (flags, comments) is permanent and append-only — it is the committee's record.
 - Every state-changing action is audit-logged.
 - The Help & Reference panel in the console is core product: it ships updated with every user-visible change.
+- **The training videos ship with every console change (Training clause, owner 2026-10-24).** `training/sync.py` fingerprints the files each video shows; a change to any of them without a rebuild + upload of that video fails the test suite, the pre-push hook and the Render build. No deviation.
 
 ---
 

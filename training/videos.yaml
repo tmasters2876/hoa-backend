@@ -3,7 +3,9 @@
 # Supabase project, where it lives as <number>.mp4 + <number>.vtt (uploaded by
 # `training/build.py upload`). `drive_id` is the Google Drive file id of the archive copy in
 # "Plantation Lakes - HOA Documents / Training videos" (shown as "Also in Google Drive").
-# `pages` are the console endpoints whose top bar shows "Watch the video" for it.
+# `pages` are the console endpoints whose top bar shows "Watch the video" for it. `covers` are the
+# files the video shows (templates, the Guide's markdown): `training/sync.py` fingerprints them, and a
+# change to any of them without a rebuild + upload of that video blocks the deploy (Training clause).
 # Board-audience videos show only to board-and-up accounts (THE LAW: members never see
 # approval tooling). Remove an entry to unlink a video.
 videos:
@@ -12,70 +14,82 @@ videos:
     audience: member
     minutes: 2
     pages: [admin_home]
+    covers: [templates/admin_login.html, templates/admin_base.html, templates/admin_index.html]
     drive_id: 1tw2HUbZmgzWMKdcqSCMBYaC-tpl1TyID
   - number: "01"
     title: Reading the governing documents
     audience: member
     minutes: 2
     pages: [admin_home, clause_detail]
+    covers: [templates/admin_base.html, templates/admin_index.html, templates/admin_clause_detail.html]
     drive_id: 13pOfyGrLyv8RlUODbQJA19UBm1YbMPEn
   - number: "02"
     title: Asking a question
     audience: member
     minutes: 1
     pages: [admin_search]
+    covers: [templates/admin_base.html, templates/admin_search.html]
     drive_id: 1EANfpRk0qkz0OOilTeAbFc67ByT30ysD
   - number: "03"
     title: The Revision Flags page
     audience: member
     minutes: 1
     pages: [admin_flags]
+    covers: [templates/admin_base.html, templates/admin_flags.html]
     drive_id: 1PHTlmpcwXeO4wfGAEq--rIKVHG0TV2uD
   - number: "04"
     title: Working a flag, start to finish
     audience: member
     minutes: 2
     pages: [admin_flag_detail]
+    covers: [templates/admin_base.html, templates/admin_flag_detail.html]
     drive_id: 1M32qEv2i155BfnEpDDmnK8YIrmzE4Iek
   - number: "05"
     title: The Guide and the path to a vote
     audience: member
     minutes: 1
     pages: [member_guide]
+    covers: [templates/admin_base.html, templates/admin_guide.html, MEMBER_WORKFLOW.md]
     drive_id: 1lLzAOByCNJL6J6348_2IfhGofCmQ_lZ4
   - number: "06"
     title: Your account and email notifications
     audience: member
     minutes: 1
     pages: [admin_users]
+    covers: [templates/admin_base.html, templates/admin_users.html]
     drive_id: 1R0YaxgH5L2Z1jBFEo-lnau91yYBtM9YW
   - number: "10"
     title: Board Decisions
     audience: board
     minutes: 2
     pages: [admin_board]
+    covers: [templates/admin_base.html, templates/admin_board.html, templates/admin_flag_detail.html]
     drive_id: 18mvlV1mc9wZI6I4AYEHfdtaYYGHYgdXD
   - number: "11"
     title: Resident Questions
     audience: board
     minutes: 1
     pages: [admin_questions]
+    covers: [templates/admin_base.html, templates/admin_questions.html]
     drive_id: 1LsTxmDCIwZw_DB7WDDks5Bs2QXgDeVvx
   - number: "12"
     title: Keeping the clause database accurate
     audience: board
     minutes: 2
     pages: [my_submissions]
+    covers: [templates/admin_base.html, templates/admin_index.html, templates/admin_clause_detail.html, templates/admin_my_submissions.html]
     drive_id: 1XE6bNbmHHrb2Y_ildDlaDalilHvnc6CB
   - number: "13"
     title: The Pending queue
     audience: board
     minutes: 1
     pages: [admin_pending]
+    covers: [templates/admin_base.html, templates/admin_pending.html]
     drive_id: 1NNoyPvb2pLqjr3OEMyiO6BnaZATG8p7h
   - number: "14"
     title: Administration for superusers
     audience: superuser
     minutes: 2
     pages: [admin_audit, admin_tags]
+    covers: [templates/admin_base.html, templates/admin_audit.html, templates/admin_pending.html, templates/admin_users.html]
     drive_id: 1WfaLgLbm05kh6PkltX-9C_ZhlxoBc1bJ

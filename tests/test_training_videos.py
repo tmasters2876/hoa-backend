@@ -1,6 +1,7 @@
 """Training video links (training/videos.yaml): per-page Watch strip, Help section,
 Guide index. Board-audience videos never reach members; unlinked videos are silent."""
 import os
+import sys
 from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
@@ -13,6 +14,9 @@ os.environ.setdefault("OPENAI_API_KEY", "test-openai-key")
 
 import admin_app
 from admin_app import app, training_videos_for
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "training"))
+import sync as training_sync  # noqa: E402
 
 MEDIA = "https://media.example/sign"
 
@@ -146,3 +150,43 @@ def test_signed_urls_come_from_the_training_bucket():
 def test_real_registry_links_every_video_to_its_player_page():
     for v in admin_app.load_training_videos():
         assert v["url"] == f"/admin/training/{v['number']}"
+
+
+# ── THE LAW: Training clause ────────────────────────────────────────────────
+# A console change ships with its video rebuilt, or it does not ship. training/sync.py is the gate
+# (also run by Render's build and the pre-push hook); this test keeps it in the suite.
+
+def test_every_video_is_current_with_the_console():
+    problems = training_sync.check()
+    assert not problems, "TRAINING VIDEOS OUT OF SYNC — rebuild before deploying:\n - " + "\n - ".join(problems)
+
+
+def test_every_video_covers_the_templates_of_its_pages():
+    """Every page a video is linked from must be among the files the video is fingerprinted on."""
+    page_templates = {
+        "admin_home": "templates/admin_index.html", "clause_detail": "templates/admin_clause_detail.html",
+        "admin_search": "templates/admin_search.html", "admin_flags": "templates/admin_flags.html",
+        "admin_flag_detail": "templates/admin_flag_detail.html", "member_guide": "templates/admin_guide.html",
+        "admin_users": "templates/admin_users.html", "admin_board": "templates/admin_board.html",
+        "admin_questions": "templates/admin_questions.html", "my_submissions": "templates/admin_my_submissions.html",
+        "admin_pending": "templates/admin_pending.html", "admin_audit": "templates/admin_audit.html",
+        "admin_tags": "templates/admin_tags.html",
+    }
+    for v in training_sync.videos():
+        assert "templates/admin_base.html" in v["covers"], f"{v['number']}: every video shows the sidebar — cover admin_base.html"
+        for pg in v["pages"]:
+            tpl = page_templates[pg]
+            if pg == "admin_tags" and v["number"] == "14":
+                continue  # the administration video is linked from Tags but does not walk through it
+            assert tpl in v["covers"], f"{v['number']}: linked from {pg} but does not cover {tpl}"
+
+
+def test_sync_check_names_the_changed_file(tmp_path, monkeypatch):
+    man = {"03": {"sources": {"templates/admin_flags.html": "stale", "training/scripts/03-flags-list.yaml": "x", "training/capture.yaml#03-flags-list": "y"}}}
+    monkeypatch.setattr(training_sync, "manifest", lambda: man)
+    monkeypatch.setattr(training_sync, "videos", lambda: [{"number": "03", "title": "The Revision Flags page", "covers": ["templates/admin_flags.html"]}])
+    monkeypatch.setattr(training_sync, "fingerprint", lambda v: {"templates/admin_flags.html": "new", "training/scripts/03-flags-list.yaml": "x", "training/capture.yaml#03-flags-list": "y"})
+    problems = training_sync.check()
+    assert len(problems) == 1 and "templates/admin_flags.html" in problems[0] and "build.py all 03" in problems[0]
+    monkeypatch.setattr(training_sync, "manifest", lambda: {})
+    assert "never uploaded" in training_sync.check()[0]

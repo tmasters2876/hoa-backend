@@ -57,3 +57,26 @@ Google Drive is the archive: the web copies also go to *Plantation Lakes - HOA D
 file id goes in `drive_id`, which the player page shows as "Also in Google Drive". Drive's own player never finished
 processing these files (2026-10-14), which is why the console hosts them. The Supabase org is on the Pro plan
 (100 GB storage included); the twelve web copies total ~200 MB.
+
+## Pipeline — the Training clause (THE LAW, owner 2026-10-24)
+
+The videos are part of every production deployment. A console change is not done until the video for every page it
+touches is rebuilt, uploaded and recorded, so Help, console and videos are always in sync. No deviation.
+
+```
+change the page (+ Help panel)  →  capture.yaml / script  →  build.py all NN  →  build.py upload NN
+→  python training/sync.py passes  →  commit (incl. training/manifest.json)  →  push  →  Render deploys
+```
+
+- `videos.yaml` `covers:` lists the files each video shows (its templates, `MEMBER_WORKFLOW.md` for the Guide). Every
+  video covers `admin_base.html` because every video shows the sidebar.
+- `build.py capture|voice|render` write `build/<video>/stamp.json` with the sha256 of the covers, the script and the
+  video's `capture.yaml` entry at that moment; `render` refuses a stale capture or voice, `upload` refuses a stale render.
+- `build.py upload` writes `training/manifest.json` (fingerprint, upload time, file hash). **Commit it with the change.**
+- `python training/sync.py` compares the manifest with the working tree and exits 1 naming each stale video and the
+  command that fixes it. It runs in three places: `pytest` (`test_every_video_is_current_with_the_console`), the git
+  pre-push hook (`.githooks/pre-push` — enable once per clone with `git config core.hooksPath .githooks`), and the Render
+  build command (`render.yaml`), so a stale video blocks the deploy itself.
+- A new page: add a `videos.yaml` entry (number, title, audience, pages, covers), a script, a capture entry; build;
+  upload. A removed page: remove its entry and script. A changed sidebar or top bar: every video is stale — rebuild all
+  (`build.py all && build.py upload`, about 45 minutes end to end; narration is cached so unchanged words are not re-voiced).

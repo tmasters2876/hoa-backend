@@ -6,7 +6,7 @@
     .venv/bin/python build.py voice [v…]     # narration (American female) + captions
     .venv/bin/python build.py render [v…]    # zooms, highlights, title card → MP4 + VTT
     .venv/bin/python build.py publish        # copy MP4 + VTT to OneDrive/…/Training, write web copies
-    .venv/bin/python build.py upload [v…]    # push the web copies to the console's Supabase bucket
+    .venv/bin/python build.py upload [v…]    # push to the console's Supabase bucket + record manifest.json (the sync gate)
     .venv/bin/python build.py cleanup        # remove the demo data from DEV
 
 Runs only against the local DEV console (http://127.0.0.1:5052). The scripts are the
@@ -28,6 +28,9 @@ import requests
 import yaml
 from dotenv import dotenv_values
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sync  # noqa: E402  — training/sync.py, the Training-clause fingerprint
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -88,6 +91,39 @@ def load_scripts(only: list[str] | None = None) -> list[dict]:
             continue
         out.append(d)
     return out
+
+
+def video_entry(num: str) -> dict:
+    for v in sync.videos():
+        if v["number"] == num:
+            return v
+    raise SystemExit(f"video {num} is not in training/videos.yaml")
+
+
+def stamp_path(v: str) -> Path:
+    return BUILD / v / "stamp.json"
+
+
+def write_stamp(v: str, stage: str):
+    """Record what the console looked like when this stage ran (Training clause)."""
+    num = v.split("-")[0]
+    p = stamp_path(v); p.parent.mkdir(parents=True, exist_ok=True)
+    st = json.loads(p.read_text()) if p.exists() else {}
+    st[stage] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "sources": sync.fingerprint(video_entry(num))}
+    p.write_text(json.dumps(st, indent=1, sort_keys=True))
+
+
+def require_fresh(v: str, stage: str, when: str):
+    """Refuse to go on if the console changed since `stage` ran — re-run that stage first."""
+    num = v.split("-")[0]
+    p = stamp_path(v)
+    st = json.loads(p.read_text()).get(stage) if p.exists() else None
+    if not st:
+        raise SystemExit(f"{v}: no {stage} stamp — run `build.py {stage} {num}` first")
+    now = sync.fingerprint(video_entry(num))
+    changed = sorted(k for k in set(now) | set(st["sources"]) if now.get(k) != st["sources"].get(k))
+    if changed:
+        raise SystemExit(f"{v}: {', '.join(changed)} changed since {stage} ({st['at']}); re-run `build.py all {num}` before {when}")
 
 
 def demo() -> dict:
@@ -272,6 +308,7 @@ def cmd_capture(only=None):
                 segments.append(segs)
                 log(f"  {v} scene {si}: {len(segs)} zoom(s) as {role}")
             (BUILD / v / "segments.json").write_text(json.dumps(segments, indent=1))
+            write_stamp(v, "capture")
             if v.startswith("02"):
                 ans = pages["member"].locator(".answer-panel").first.inner_text() if "member" in pages else ""
                 if "other as approved" not in ans.lower():
@@ -359,6 +396,7 @@ def cmd_voice(only=None):
             vtt += [str(k), f"{vtt_time(a)} --> {vtt_time(b - 0.05)}", wrap2(c), ""]
         (BUILD / v / "captions.vtt").write_text("\n".join(vtt))
         (BUILD / v / "durations.json").write_text(json.dumps(durs))
+        write_stamp(v, "voice")
         log(f"voiced {v}: {len(durs)} scenes, {t:.0f}s")
 
 
@@ -489,6 +527,7 @@ def cmd_render(only=None):
         segments = json.loads((vdir / "segments.json").read_text())
         durs = json.loads((vdir / "durations.json").read_text())
         assert len(segments) == len(durs) == len(script["scenes"]), f"{v}: capture/voice out of step; re-run both"
+        require_fresh(v, "capture", "rendering"); require_fresh(v, "voice", "rendering")
         num, title = v.split("-")[0], script["title"]
         mp4 = out_dir / f"{num} {title}.mp4"
         silent = vdir / "picture.mp4"
@@ -569,6 +608,7 @@ def cmd_render(only=None):
                         "-metadata:s:s:0", "language=eng", "-metadata:s:s:0", "title=English",
                         "-metadata", f"title={title}", "-movflags", "+faststart", str(mp4)], check=True)
         shutil.copy(vdir / "captions.vtt", mp4.with_suffix(".vtt"))
+        write_stamp(v, "render")
         log(f"rendered {mp4.name}  {frames / FPS:.0f}s")
 
 
@@ -616,14 +656,31 @@ def cmd_upload(only=None):
         log(f"created private bucket {BUCKET}")
     bucket = sb.storage.from_(BUCKET)
     web = ONEDRIVE / WEB_DIR
-    for p in sorted(web.glob("*.mp4")):
-        num = p.name.split(" ")[0]
+    man = sync.manifest()
+    for src in sorted((BUILD / "out").glob("*.mp4")):
+        num = src.name.split(" ")[0]
         if only and num not in only:
             continue
+        v = sync.capture_key(num)
+        require_fresh(v, "render", "uploading")             # the console must not have changed since the render
+        p = web / src.name
+        if not p.exists() or p.stat().st_mtime < src.stat().st_mtime:
+            cmd_publish([num])                                # web copy missing or older than the render
         for f, mime in ((p, "video/mp4"), (p.with_suffix(".vtt"), "text/vtt")):
             key_name = f"{num}{f.suffix}"
             bucket.upload(key_name, f.read_bytes(), {"content-type": mime, "cache-control": "86400", "upsert": "true"})
             log(f"uploaded {key_name}  ← {f.name}  ({f.stat().st_size / 1048576:.1f} MB)")
+        st = json.loads(stamp_path(v).read_text())
+        man[num] = {"title": video_entry(num)["title"], "captured": st["capture"]["at"], "rendered": st["render"]["at"],
+                    "uploaded": time.strftime("%Y-%m-%dT%H:%M:%S"), "bytes": p.stat().st_size,
+                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "sources": st["render"]["sources"]}
+        sync.MANIFEST.write_text(json.dumps(dict(sorted(man.items())), indent=1, sort_keys=True) + "\n")
+        log(f"manifest: {num} recorded")
+    problems = sync.check()
+    if problems:
+        log("still out of sync:"); [log(" -", x) for x in problems]
+    else:
+        log("training videos in sync with the console")
 
 
 def main(argv):

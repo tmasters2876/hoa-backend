@@ -1,0 +1,178 @@
+{
+ "00": {
+  "bytes": 14830833,
+  "captured": "2026-10-24T09:50:51",
+  "rendered": "2026-10-24T09:53:54",
+  "sha256": "daa12c076ac8da75842b33b30541d4c177af413c8e1e9c1df1bacb405bb9f25a",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_index.html": "3cf34104f6ff544337f7b94ae04fa51b4fae35f2b3e769f37cf6c399f041f0a4",
+   "templates/admin_login.html": "cb336b0f6e240f6c8b5cdb86bfb3ad6707c1f02d599e011f1890c896c7f3e2c7",
+   "training/capture.yaml#00-getting-started": "a4cfc449afb603add50356f5fecbb151669f6f0636ee19594a953f3871c09d3a",
+   "training/scripts/00-getting-started.yaml": "22a37733919223f336b4c4e0abd1a6ef8539a3374636cb7c8f70a0d2d0e74057"
+  },
+  "title": "Getting started",
+  "uploaded": "2026-10-24T10:08:17"
+ },
+ "01": {
+  "bytes": 23141003,
+  "captured": "2026-10-24T09:51:00",
+  "rendered": "2026-10-24T09:55:16",
+  "sha256": "bdcd37688dce69f9eb7b7db484fa932704fdf2c1b164e73bcb9032990928ee64",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_clause_detail.html": "9a3d9ce3c74bea198b7c365d3d03afc2f9b69c0a08af5df1dac91518376b6b14",
+   "templates/admin_index.html": "3cf34104f6ff544337f7b94ae04fa51b4fae35f2b3e769f37cf6c399f041f0a4",
+   "training/capture.yaml#01-clauses": "11edac3736f8344a157dae96ba0289b7dfc9575a0f4ec21050ad6d29827fdc7d",
+   "training/scripts/01-clauses.yaml": "d71d43965446e48df2f1c467ee3e4c104eb86d5a9cd3a911bc0f68d45daf7bea"
+  },
+  "title": "Reading the governing documents",
+  "uploaded": "2026-10-24T10:08:35"
+ },
+ "02": {
+  "bytes": 9696348,
+  "captured": "2026-10-24T09:51:08",
+  "rendered": "2026-10-24T09:56:23",
+  "sha256": "13afca4425f1a122f280d7055752bed54024f2966511713b12d7daa7d857c38c",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_search.html": "30d5e66989154aaf93b5b82f12f448ca44f829d53b0ae889a30d30269614ede0",
+   "training/capture.yaml#02-search": "a5bb1292991949951f88ece87a75691e851e71a4be766eabfce845ed72270179",
+   "training/scripts/02-search.yaml": "a767ebae41bc0cf2f26914b64f8b3126076075a9eb432b6e934e5eaccf4d4a4d"
+  },
+  "title": "Asking a question",
+  "uploaded": "2026-10-24T10:08:46"
+ },
+ "03": {
+  "bytes": 13570417,
+  "captured": "2026-10-24T09:51:12",
+  "rendered": "2026-10-24T09:57:14",
+  "sha256": "9223aa1d10f472b72a6269e7189e83dff05913a6d50a7b2a43567c4a1945f079",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_flags.html": "0ab85bb2c99695f54ef78b8a229bfeaa2aa1711d2ba68f6c8611904ee21cfc0a",
+   "training/capture.yaml#03-flags-list": "53891415824b10faf2e0569d889cb9a451e170660eddc6faf2a5766d768a82c0",
+   "training/scripts/03-flags-list.yaml": "8d12186d6460188571f1ec9e0b3b81a715f585fa2086aa3a295f81cb7fcdb29b"
+  },
+  "title": "The Revision Flags page",
+  "uploaded": "2026-10-24T10:08:56"
+ },
+ "04": {
+  "bytes": 26382418,
+  "captured": "2026-10-24T09:51:25",
+  "rendered": "2026-10-24T09:59:13",
+  "sha256": "46296de67c7e04a2d3b3c90fe17acf466ca9bcb2cab725b370675d437d82a8d5",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_flag_detail.html": "8b4310344bc4f7eb69e903ca792b91b1fd5dfd3706c1d8b495ba9b0e62008c63",
+   "training/capture.yaml#04-flag-page": "13f5fbfe8decd9ecc2c88dd9b0d8727cb8afcdc6e199e0b9e48830636c8d75a6",
+   "training/scripts/04-flag-page.yaml": "701acd0932713ebcf56be9968cccb5e16cf3f5ed304aefabe88c300a7b591e73"
+  },
+  "title": "Working a flag, start to finish",
+  "uploaded": "2026-10-24T10:09:16"
+ },
+ "05": {
+  "bytes": 13916046,
+  "captured": "2026-10-24T09:51:31",
+  "rendered": "2026-10-24T09:59:55",
+  "sha256": "51f70e98ac7803e4934fcf3eb06ceeb9cb30181fdf3be1fde03d154eb90407d8",
+  "sources": {
+   "MEMBER_WORKFLOW.md": "9d26f99b9bffde75645b9c3448c560d31e66d472fbece42762525eafe16afdce",
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_guide.html": "628c365de624ff5d58160afa5ef5bbd779e5587089e8e1963e5b18e52d283b77",
+   "training/capture.yaml#05-guide": "862b629a39042c9200e1fac30087b9153116fa3b8b6fa41b1693dcb43fdc8eb9",
+   "training/scripts/05-guide.yaml": "b012f1ddc402318f74a77d73f227d4635f6d1c4d3768ab8209b8bb816b497f36"
+  },
+  "title": "The Guide and the path to a vote",
+  "uploaded": "2026-10-24T10:09:27"
+ },
+ "06": {
+  "bytes": 8434716,
+  "captured": "2026-10-24T09:51:37",
+  "rendered": "2026-10-24T10:01:08",
+  "sha256": "83a25134fc23aae488fdadceecf0d22a5ab956e6f0d448b6295f6367cf5bbe9b",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_users.html": "87073719a2fe4fe76bb8bad6c704844b05aa9e1323cb205a580589f3d9c439ec",
+   "training/capture.yaml#06-account-and-notifications": "d84393019c134c7053a5af6684d5ae12a73b7a3e7c3af52d18e0dd20331d85af",
+   "training/scripts/06-account-and-notifications.yaml": "9aedd9201d31ac9b249f80913abe44c434a56964faa0384e1344c229d1c0cb9a"
+  },
+  "title": "Your account and email notifications",
+  "uploaded": "2026-10-24T10:09:38"
+ },
+ "10": {
+  "bytes": 25241222,
+  "captured": "2026-10-24T09:51:47",
+  "rendered": "2026-10-24T10:02:32",
+  "sha256": "c1c741f431dddcca646e7bf5a37c6861ee6ba5cfd5f5e8120e4537f8e312eac6",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_board.html": "97685847f6419642c76e782dfbc9b2990a461c6ceb6abd162610d02bf5a76ffe",
+   "templates/admin_flag_detail.html": "8b4310344bc4f7eb69e903ca792b91b1fd5dfd3706c1d8b495ba9b0e62008c63",
+   "training/capture.yaml#10-board-decisions": "2e9ed680909005fb2e2d95ba7863af3b05552ffa07a3269c1a790740d216c123",
+   "training/scripts/10-board-decisions.yaml": "730dca038eb5171fb311b90009212f1ef1f9db5724cec24141e2a1f037725373"
+  },
+  "title": "Board Decisions",
+  "uploaded": "2026-10-24T10:09:56"
+ },
+ "11": {
+  "bytes": 10930423,
+  "captured": "2026-10-24T09:51:49",
+  "rendered": "2026-10-24T10:03:22",
+  "sha256": "5baf342a81055c093c712ae5674196b17cab5f39487d84c2a60cb3263131b44e",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_questions.html": "c8717de5c3eafc1dfeaba078ab5f9ff75c0594f61237b129274179d1658b146f",
+   "training/capture.yaml#11-resident-questions": "57e639daf40a010383e46a1827bb591db1da4ac33afc3446aad24eea0e23b546",
+   "training/scripts/11-resident-questions.yaml": "273e8bfbc545d1a9bef7f88582ea726c9ce5997f145e2ef5451cf74af3c0467f"
+  },
+  "title": "Resident Questions",
+  "uploaded": "2026-10-24T10:10:05"
+ },
+ "12": {
+  "bytes": 33204165,
+  "captured": "2026-10-24T09:52:07",
+  "rendered": "2026-10-24T10:05:15",
+  "sha256": "16e1b825c42bf0bcefe9ebea92fe1ebb27e6c4af01105f9e58f58de71a28f28a",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_clause_detail.html": "9a3d9ce3c74bea198b7c365d3d03afc2f9b69c0a08af5df1dac91518376b6b14",
+   "templates/admin_index.html": "3cf34104f6ff544337f7b94ae04fa51b4fae35f2b3e769f37cf6c399f041f0a4",
+   "templates/admin_my_submissions.html": "eecc6557f40b4a852d7d8a5711e4755097b9c36d31ef843b692cce553120eece",
+   "training/capture.yaml#12-keeping-the-database-accurate": "511387322a79b2c928df0b76fef862c2418a7839ba5c84464ea0f2a8b9b9cd64",
+   "training/scripts/12-keeping-the-database-accurate.yaml": "8068c829406c28d49cdd1b52e961be54ac66884f64357696996acb4f7c0abe0e"
+  },
+  "title": "Keeping the clause database accurate",
+  "uploaded": "2026-10-24T10:10:28"
+ },
+ "13": {
+  "bytes": 8842046,
+  "captured": "2026-10-24T09:52:13",
+  "rendered": "2026-10-24T10:06:03",
+  "sha256": "20785c423625439d1d9e6db844a8bad130bd6d2092de6dbb3d4f41577ba8de9b",
+  "sources": {
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_pending.html": "7398b6940302b19a30e165568c8532920b380b1e60af60043ba83291afb487fe",
+   "training/capture.yaml#13-pending-queue": "c79a8fc251126847fd1e24c9b2e5904f51b3921a0a44f12809c11449add4482e",
+   "training/scripts/13-pending-queue.yaml": "5679101442a38c90ea8a913c836990ae92c46d6174b84f5c506a21c5747b8e8e"
+  },
+  "title": "The Pending queue",
+  "uploaded": "2026-10-24T10:10:36"
+ },
+ "14": {
+  "bytes": 24257792,
+  "captured": "2026-10-24T09:52:22",
+  "rendered": "2026-10-24T10:07:35",
+  "sha256": "3e200749f413b4b82aabaa1741d558e2dd0861f08169cf49994c6a8e8e30bdf3",
+  "sources": {
+   "templates/admin_audit.html": "ee47d4e6b97af318a6836069b0286e953fd3e0d454d50e01b7b3cd9ea1851fcc",
+   "templates/admin_base.html": "09fa1cca4f58b00da8caad85bb0e0c001fe59f3ecb3faf86c4a9b84cc0aaa26a",
+   "templates/admin_pending.html": "7398b6940302b19a30e165568c8532920b380b1e60af60043ba83291afb487fe",
+   "templates/admin_users.html": "87073719a2fe4fe76bb8bad6c704844b05aa9e1323cb205a580589f3d9c439ec",
+   "training/capture.yaml#14-administration": "c43a5690b24e8052944948b41b4cc618b6757f1feb84e59423052b7c1f1bc9db",
+   "training/scripts/14-administration.yaml": "ec6d7754472ae80b438023c297c6cb1fc12b15ae9fb8e9cd3580f0458fd59c2c"
+  },
+  "title": "Administration for superusers",
+  "uploaded": "2026-10-24T10:10:55"
+ }
+}

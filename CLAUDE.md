@@ -131,7 +131,8 @@ All routes protected by `@login_required`. Session expires 8 hours. `SECRET_KEY`
 Twelve narrated videos, one per sidebar section: member set 00–06, Board/admin set 10–14. Built by `training/build.py`
 from `scripts/*.yaml` (words, owner-reviewed) + `capture.yaml` (browser directions) against the DEV sandbox; narration by
 OpenAI TTS (voice `nova`, cheerful-professional style per owner); switchable caption track + `.vtt`; published to OneDrive `Plantation Lake Committee/Training/`.
-**When a console page changes, update its `capture.yaml` entry (and the script if the words change) and rebuild that video.**
+**When a console page changes, update its `capture.yaml` entry (and the script if the words change), rebuild that video and
+upload it before pushing — the Training clause above makes this a deploy gate (`training/sync.py`, `training/manifest.json`).**
 See `training/README.md`.
 
 **Links in the console (Oct 2026):** `training/videos.yaml` maps each video to its title, audience, length, console pages
@@ -213,9 +214,24 @@ The approval workflow protects the database from **changes**: new or revised rul
 
 Everyone else follows the process: the Board adds amendments that have been properly adopted; the committee revises the documents through flags; and the owner, when acting as a committee member, follows the committee process like anyone else.
 
+### The Training clause (owner, October 2026)
+
+**The training videos are part of the product and part of every production deployment.** A console change is not done — and must not be promoted to production — until the training video for every page it touches has been rebuilt, uploaded, and recorded, so that the Help & Reference panel, the console itself and the videos are always 100% in sync. There is no "later", no "cosmetic", and no deviation: if a page the viewer sees changed, its video is rebuilt before the push.
+
+The pipeline, in order, for every change that reaches `main`:
+
+1. Change the console (route, template, Guide markdown). Update the Help & Reference panel in the same change (standing rule).
+2. Update the video's directions: `training/capture.yaml` for what the browser shows, `training/scripts/<video>.yaml` if the words change.
+3. Rebuild against the DEV sandbox: `training/build.py all NN` (setup → capture → voice → render). Capture, voice and render each fingerprint the files the video shows (`covers` in `training/videos.yaml`), its script and its capture plan; render refuses to run on a stale capture.
+4. Upload: `training/build.py upload NN` — refuses a stale render, writes the web copy, pushes `NN.mp4` + `NN.vtt` to the private `training` bucket, and records the fingerprint in `training/manifest.json`.
+5. Gate: `python training/sync.py` (and `pytest`) must pass. It is run by the git pre-push hook (`.githooks/pre-push`; `git config core.hooksPath .githooks` once per clone), by the test suite (`test_every_video_is_current_with_the_console`), and by Render's build command, so a stale video **blocks the deploy**.
+6. Commit the manifest with the change and push. Render deploys console and videos together.
+
+A new page gets a new video entry (`videos.yaml`: number, title, audience, pages, covers) and a new script before it ships. A removed page removes its video. `training/README.md` has the operator detail.
+
 **No live clause in the approval queue (owner rule, 2026-10-03):** an approved clause must never have an open `pending_changes` row — a Reject there deletes it. Immediate-apply paths close their pending row in the same request; `plca db health` must pass after every programmatic write; before adding a route that touches `clauses`, read the approve/reject handlers first.
 
-**Derived rules:** every new feature must serve Revision, Accuracy, or tool administration; no path may let a member-proposed change reach residents without superuser approval; member-facing surfaces obey the Final Approval clause (governance terms only, never internal mechanics); deliberation (flags/comments) stays append-only; every state-changing action is audit-logged; the Help & Reference panel ships updated with every user-visible change.
+**Derived rules:** every new feature must serve Revision, Accuracy, or tool administration; no path may let a member-proposed change reach residents without superuser approval; member-facing surfaces obey the Final Approval clause (governance terms only, never internal mechanics); deliberation (flags/comments) stays append-only; every state-changing action is audit-logged; the Help & Reference panel ships updated with every user-visible change.; **the training videos ship with every console change** (Training clause — `training/sync.py` gates pytest, the pre-push hook and the Render build).
 
 ## Authentication & User Roles
 

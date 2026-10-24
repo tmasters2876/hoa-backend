@@ -3,5 +3,5 @@ services:
   name: hoa-backend
   env: python
   plan: free
-  buildCommand: "pip install -r requirements.txt"
+  buildCommand: "pip install -r requirements.txt && python training/sync.py"   # Training clause: stale videos block the deploy
   startCommand: "python app.py"
