@@ -2,11 +2,13 @@ from flask_cors import CORS, cross_origin
 from flask import Flask, request, jsonify
 from ask_gpt import answer_question
 from services import get_supabase_client
+from rate_limit import AskLimiter, BUSY_MESSAGE, client_ip
 import os
 import requests  # For logging to Google Sheets
 
 app = Flask(__name__)
 CORS(app)
+_ask_limiter = AskLimiter.from_env()
 
 
 def _log_resident_question(question, answer_text, meta, mode, output_format):
@@ -39,6 +41,13 @@ def ask():
         mode = data.get("mode", "default")
         tags = data.get("tags", [])
         output_format = data.get("output_format", "markdown")
+
+        blocked = _ask_limiter.check(client_ip(request))
+        if blocked:
+            print(f"[ask] rate-limited ({blocked}); no OpenAI call made")
+            if output_format == "json":
+                return jsonify({"error": BUSY_MESSAGE}), 429
+            return BUSY_MESSAGE, 429, {"Content-Type": "text/markdown", "Retry-After": "60"}
 
         meta = {}
         result = answer_question(

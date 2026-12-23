@@ -89,6 +89,8 @@ hoa-backend/
 
 `POST /ask` accepts `{ question, mode?, tags?, output_format? }` and delegates to `answer_question()` in `ask_gpt.py`. Returns JSON if `output_format == "json"`, otherwise HTML/markdown text.
 
+**Rate limit (2026-12-23, after a $146 OpenAI credit drain):** `/ask` is public with open CORS and can cost ~$0.17 per question, so `rate_limit.AskLimiter` (in-memory; one process per Render service) checks every request before `answer_question()` runs: per visitor per minute (`ASK_PER_IP_PER_MINUTE`, default 5), per visitor per day (`ASK_PER_IP_PER_DAY`, 30), and all visitors per day (`ASK_GLOBAL_PER_DAY`, 100). The visitor is the first `X-Forwarded-For` entry. A blocked request gets HTTP 429 with a polite "try again in a few minutes" and never calls OpenAI or logs a question; Render's log shows `[ask] rate-limited (<limit>)`. The real peak so far was 10 questions in a day. `rate_limit.py` is an identical copy in `../hoa-backend-dev`. Tests: `tests/test_rate_limit.py`. Run tests with `pytest tests` (the root `test_summary_query.py` is a live script, not a test).
+
 `POST /log` forwards question/answer/ip to a hardcoded Google Apps Script URL for logging (not configurable via env var).
 
 ### ask_gpt.py — Full-Corpus Approach (with relevance pre-filter)
@@ -259,6 +261,10 @@ SUPABASE_SERVICE_ROLE_KEY
 OPENAI_CHAT_MODEL          (default: gpt-4o)
 OPENAI_EMBEDDING_MODEL     (default: text-embedding-ada-002)
 ENABLE_CLAUSE_PREFILTER    (default: true; set "false" to disable the relevance pre-filter instantly)
+ENABLE_QUESTION_LOG        (default: true; "false" stops resident_questions inserts)
+ASK_PER_IP_PER_MINUTE      (default: 5)   /ask rate limits — see Architecture
+ASK_PER_IP_PER_DAY         (default: 30)
+ASK_GLOBAL_PER_DAY         (default: 100)
 ```
 
 ### hoa-admin
